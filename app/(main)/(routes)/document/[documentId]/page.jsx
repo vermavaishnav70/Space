@@ -8,6 +8,7 @@ import React from "react";
 import { Toolbar } from "@/components/toolbar";
 import { Cover } from "@/components/cover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CommentsPanel } from "@/app/(main)/_components/Comments";
 const DocumentID = ({ params }) => {
   const token = useSearchParams().get("token") ?? undefined;
   const redeemLink = useMutation(api.members.redeemLink);
@@ -43,8 +44,9 @@ const DocumentID = ({ params }) => {
   if (document === null) {
     return <div>Document not found</div>;
   }
-  // viewers/commenters get a read-only page
+  // viewers/commenters get a read-only page; commenters can still post quoted comments
   const canEdit = document.role === "editor" || document.role === "owner";
+  const canComment = canEdit || document.role === "commenter";
 
   return (
     <div className="pb-40">
@@ -55,9 +57,15 @@ const DocumentID = ({ params }) => {
         <Editor
           documentId={params.documentId}
           editable={canEdit}
+          canComment={canComment}
           token={token}
         />
       </div>
+      <CommentsPanel
+        documentId={params.documentId}
+        role={document.role}
+        token={token}
+      />
     </div>
   );
 };

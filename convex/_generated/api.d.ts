@@ -9,6 +9,7 @@
  */
 
 import type * as access from "../access.js";
+import type * as comments from "../comments.js";
 import type * as documents from "../documents.js";
 import type * as members from "../members.js";
 import type * as presence from "../presence.js";
@@ -22,6 +23,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   access: typeof access;
+  comments: typeof comments;
   documents: typeof documents;
   members: typeof members;
   presence: typeof presence;

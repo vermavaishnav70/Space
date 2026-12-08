@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useBlockNoteSync } from "@convex-dev/prosemirror-sync/blocknote";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useTheme } from "next-themes";
 import { useUser } from "@clerk/nextjs";
 import { useMutation, useQuery } from "convex/react";
+import { MessageSquarePlus } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useEdgeStore } from "@/lib/edgestore";
+import { useComments } from "@/hooks/use-comments";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   RemoteCursorsExtension,
@@ -33,10 +35,13 @@ const EMPTY_PROSEMIRROR_DOC = {
   ],
 };
 
-const Editor = ({ documentId, editable = true, token }) => {
+const Editor = ({ documentId, editable = true, canComment = false, token }) => {
   const { resolvedTheme } = useTheme();
   const { edgestore } = useEdgeStore();
   const { user, isSignedIn } = useUser();
+  const openWithQuote = useComments((s) => s.openWithQuote);
+  const containerRef = useRef(null);
+  const [selectionBubble, setSelectionBubble] = useState(null);
 
   const sessionIdRef = useRef(null);
   if (!sessionIdRef.current) {
@@ -163,6 +168,57 @@ const Editor = ({ documentId, editable = true, token }) => {
     leave,
   ]);
 
+  // Track text selection inside the editor so commenters/editors can add quoted comments
+  // (works even when editable={false} for the commenter role).
+  useEffect(() => {
+    if (!canComment) {
+      setSelectionBubble(null);
+      return;
+    }
+
+    const updateSelection = () => {
+      const container = containerRef.current;
+      const sel = window.getSelection();
+      if (!container || !sel || sel.isCollapsed || sel.rangeCount === 0) {
+        setSelectionBubble(null);
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      if (!container.contains(range.commonAncestorContainer)) {
+        setSelectionBubble(null);
+        return;
+      }
+      const quote = sel.toString().trim();
+      if (!quote) {
+        setSelectionBubble(null);
+        return;
+      }
+      const rect = range.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) {
+        setSelectionBubble(null);
+        return;
+      }
+      const anchorEl =
+        range.startContainer.nodeType === 1
+          ? range.startContainer
+          : range.startContainer.parentElement;
+      const blockEl = anchorEl?.closest?.("[data-id]");
+      setSelectionBubble({
+        quote: quote.slice(0, 300),
+        blockId: blockEl?.getAttribute("data-id") || undefined,
+        top: Math.max(8, rect.top - 40),
+        left: rect.left + rect.width / 2,
+      });
+    };
+
+    document.addEventListener("selectionchange", updateSelection);
+    window.addEventListener("scroll", updateSelection, true);
+    return () => {
+      document.removeEventListener("selectionchange", updateSelection);
+      window.removeEventListener("scroll", updateSelection, true);
+    };
+  }, [canComment]);
+
   if (sync.isLoading) {
     return (
       <div className="space-y-3 pl-8 pt-4">
@@ -185,7 +241,31 @@ const Editor = ({ documentId, editable = true, token }) => {
   }
 
   return (
-    <div>
+    <div ref={containerRef} className="relative">
+      {selectionBubble && (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            openWithQuote({
+              quote: selectionBubble.quote,
+              blockId: selectionBubble.blockId,
+            });
+            setSelectionBubble(null);
+            window.getSelection()?.removeAllRanges();
+          }}
+          style={{
+            position: "fixed",
+            top: selectionBubble.top,
+            left: selectionBubble.left,
+            transform: "translateX(-50%)",
+          }}
+          className="z-[360] flex items-center gap-x-1.5 rounded-md border bg-popover px-2.5 py-1 text-xs font-medium text-popover-foreground shadow-md hover:bg-accent"
+        >
+          <MessageSquarePlus className="h-3.5 w-3.5" />
+          Comment
+        </button>
+      )}
       <BlockNoteView
         editable={editable}
         editor={sync.editor}

@@ -35,6 +35,11 @@ async function deleteRecursive(ctx, documentId) {
     .withIndex("by_doc", (q) => q.eq("documentId", documentId))
     .collect();
   for (const p of presences) await ctx.db.delete(p._id);
+  const comments = await ctx.db
+    .query("comments")
+    .withIndex("by_doc", (q) => q.eq("documentId", documentId))
+    .collect();
+  for (const c of comments) await ctx.db.delete(c._id);
   await ctx.db.delete(documentId);
 }
 

@@ -62,4 +62,19 @@ export default defineSchema({
   })
     .index("by_doc", ["documentId"])
     .index("by_doc_session", ["documentId", "sessionId"]),
+
+  // Quoted and page-level comment threads per document.
+  comments: defineTable({
+    documentId: v.id("documents"),
+    userId: v.string(),
+    authorName: v.string(),
+    body: v.string(),
+    quote: v.optional(v.string()),
+    blockId: v.optional(v.string()),
+    parentId: v.optional(v.id("comments")),
+    resolved: v.boolean(),
+    createdAt: v.number(),
+  })
+    .index("by_doc", ["documentId"])
+    .index("by_parent", ["parentId"]),
 });
