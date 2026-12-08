@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import React from "react";
 import { Toolbar } from "@/components/toolbar";
@@ -15,13 +15,6 @@ const DocumentID = ({ params }) => {
     () => dynamic(() => import("@/components/Editor/editor"), { ssr: false }),
     []
   );
-  const update = useMutation(api.documents.update);
-  const onChange = (content) => {
-    update({
-      id: params.documentId,
-      content,
-    });
-  };
   if (document === undefined) {
     return (
       <div>
@@ -47,7 +40,7 @@ const DocumentID = ({ params }) => {
       <div className="pb-8"></div>
       <div className="md:max-w-3xl lg:max-w-4xl mx-auto">
         <Toolbar preview initialData={document} />
-        <Editor onChange={onChange} initialContent={document.content} editable={false} />
+        <Editor documentId={params.documentId} editable={false} />
       </div>
     </div>
   );

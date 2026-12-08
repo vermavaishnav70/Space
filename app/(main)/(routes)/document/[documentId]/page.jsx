@@ -1,24 +1,29 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useMemo } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useEffect, useMemo, useRef } from "react";
+import { useSearchParams } from "next/navigation";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import React from "react";
 import { Toolbar } from "@/components/toolbar";
 import { Cover } from "@/components/cover";
 import { Skeleton } from "@/components/ui/skeleton";
 const DocumentID = ({ params }) => {
+  const token = useSearchParams().get("token") ?? undefined;
+  const redeemLink = useMutation(api.members.redeemLink);
+  const redeemedRef = useRef(null);
+  useEffect(() => {
+    const key = token ? `${params.documentId}:${token}` : null;
+    if (!key || redeemedRef.current === key) return;
+    redeemedRef.current = key;
+    redeemLink({ documentId: params.documentId, token }).catch(() => {});
+  }, [params.documentId, token, redeemLink]);
+
   const document = useQuery(api.documents.getById, {
     documentId: params.documentId,
+    token,
   });
   const Editor = useMemo(() => dynamic(() => import("@/components/Editor/editor"), { ssr: false }), []);
-  const update = useMutation(api.documents.update);
-  const onChange = (content) => {
-    update({
-      id: params.documentId,
-      content,
-    });
-  };
   if (document === undefined) {
     return (
       <div>
@@ -38,13 +43,20 @@ const DocumentID = ({ params }) => {
   if (document === null) {
     return <div>Document not found</div>;
   }
+  // viewers/commenters get a read-only page
+  const canEdit = document.role === "editor" || document.role === "owner";
+
   return (
     <div className="pb-40">
-      <Cover url={document.coverImage} />
+      <Cover preview={!canEdit} url={document.coverImage} />
       <div className="pb-8"></div>
       <div className="md:max-w-3xl lg:max-w-4xl mx-auto">
-        <Toolbar initialData={document} />
-        <Editor onChange={onChange} initialContent={document.content} />
+        <Toolbar initialData={document} preview={!canEdit} />
+        <Editor
+          documentId={params.documentId}
+          editable={canEdit}
+          token={token}
+        />
       </div>
     </div>
   );

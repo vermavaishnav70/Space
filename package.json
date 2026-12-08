@@ -6,13 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@blocknote/core": "^0.15.10",
-    "@blocknote/mantine": "^0.15.10",
-    "@blocknote/react": "^0.15.10",
+    "@blocknote/core": "^0.31.3",
+    "@blocknote/mantine": "^0.31.3",
+    "@blocknote/react": "^0.31.3",
     "@clerk/nextjs": "^5.6.0",
+    "@convex-dev/prosemirror-sync": "^0.3.0",
     "@edgestore/react": "^0.2.2",
     "@edgestore/server": "^0.2.2",
     "@hookform/resolvers": "^3.9.0",
@@ -31,6 +33,8 @@
     "@radix-ui/react-switch": "^1.1.0",
     "@radix-ui/react-toast": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.1.2",
+    "@tiptap/core": "^2.27.3",
+    "@tiptap/pm": "^2.27.3",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "cmdk": "^1.0.0",
@@ -54,9 +58,12 @@
     "zustand": "^5.0.0-rc.2"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "convex-test": "^0.0.76",
     "eslint": "^8.57.1",
     "eslint-config-next": "^14.2.12",
     "postcss": "^8",
-    "tailwindcss": "^3.4.1"
+    "tailwindcss": "^3.4.1",
+    "vitest": "^4.1.12"
   }
 }

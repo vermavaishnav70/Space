@@ -84,3 +84,30 @@ body,
     @apply bg-background text-foreground;
   }
 }
+
+.remote-cursor-caret {
+  position: relative;
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  vertical-align: text-bottom;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+}
+
+.remote-cursor-label {
+  position: absolute;
+  left: -1px;
+  bottom: 100%;
+  padding: 1px 5px;
+  border-radius: 4px 4px 4px 0;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: #ffffff;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  z-index: 20;
+}

@@ -23,6 +23,7 @@ import { Item } from "./Item";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import DocumentList from "./documentList";
+import SharedList from "./SharedList";
 import { TrashBox } from "./trashBox";
 import { useSearch } from "@/hooks/use-search";
 import { useSettings } from "@/hooks/use-setting";
@@ -36,11 +37,17 @@ const Navigation = () => {
   const isResizingRef = useRef(false);
   const sidebarRef = useRef(null);
   const create = useMutation(api.documents.create);
+  const acceptInvites = useMutation(api.members.acceptInvites);
   const navbarRef = useRef(null);
   const [isResetting, setIsResetting] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(isMobile);
   const search = useSearch();
   const settings = useSettings();
+
+  // Bind any pending email invites to this account once per mount.
+  useEffect(() => {
+    acceptInvites().catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (isMobile) {
@@ -168,6 +175,7 @@ const Navigation = () => {
         <div className="mt-4">
           <DocumentList isMobile={isMobile} />
           <Item onClick={handleCreate} Icon={PlusCircle} label="Add a Page" isMobile />
+          <SharedList />
           <Popover>
             <PopoverTrigger className="w-full mt-4">
               <Item label="Trash" Icon={Trash} />
